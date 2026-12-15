@@ -198,6 +198,23 @@ func extractPageLines(p pdf.Page) []pdfLine {
 	if len(texts) == 0 {
 		return nil
 	}
+	groups := splitPageColumns(texts)
+	if groups == nil {
+		return groupLines(texts)
+	}
+	var lines []pdfLine
+	for _, g := range groups {
+		gl := groupLines(g)
+		if len(gl) > 0 && len(lines) > 0 {
+			gl[0].brk = true // a column or band starts a new paragraph
+		}
+		lines = append(lines, gl...)
+	}
+	return lines
+}
+
+// groupLines groups text items into lines by their Y position.
+func groupLines(texts []pdf.Text) []pdfLine {
 
 	// Items keep their drawing order inside a line. Sorting a line by X looks
 	// tempting but breaks whenever two text objects share a Y and the second
